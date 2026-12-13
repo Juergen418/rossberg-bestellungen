@@ -1,0 +1,48 @@
+{
+  "name": "rossberg-bestellungen",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "vitest run --config vitest.server.config.ts",
+    "typecheck": "tsc -p tsconfig.server.json",
+    "lokal": "ng build && tsx tests/dev-server.mts"
+  },
+  "private": true,
+  "packageManager": "npm@10.9.9",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@netlify/database": "^2.0.4",
+    "@netlify/functions": "^7.0.0",
+    "@netlify/identity": "^2.0.1",
+    "nodemailer": "^10.6.6",
+    "pg": "^8.23.1",
+    "read-excel-file": "^9.3.26",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.0",
+    "@netlify/database-dev": "^1.0.2",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
