@@ -1,4 +1,7 @@
-import type { Lines, ProductSettings, Report } from '../../../shared/logic';
+import type { Lines, ProductKey, ProductSettings, Report } from '../../../shared/logic';
+import type { Mitgliedschaft, PassivStatus, SaleStatus } from '../../../shared/passiv';
+
+export type { Mitgliedschaft, PassivStatus, SaleStatus };
 
 export interface Me {
   memberId: number;
@@ -90,6 +93,90 @@ export interface OrderDetail {
   order: Order;
   customer: Customer;
   submissions: Submission[];
+  passiv: PassivInfo | null;
+}
+
+export interface PassivInfo {
+  status: PassivStatus;
+  mitgliedschaften: Mitgliedschaft[];
+}
+
+export interface Sale {
+  id: number;
+  customerId: number | null;
+  bezeichnung: string | null;
+  verantwortlichId: number | null;
+  art: string;
+  bestelltAm: string;
+  termin: string | null;
+  be: Lines;
+  li: Lines;
+  geliefertAm: string | null;
+  teich: string | null;
+  rabattProzent: number;
+  preise: ProductSettings | null;
+  betrag: number | null;
+  bezahltAm: string | null;
+  zahlungsart: string | null;
+  betragErhalten: number | null;
+  storniert: boolean;
+  bemerkung: string | null;
+  version: number;
+  createdAt: string;
+  createdBy: string | null;
+  updatedAt: string;
+  updatedBy: string | null;
+  status: SaleStatus;
+  passivFische: number;
+  kg: number;
+}
+
+export interface SaleRow extends Sale {
+  kunde: { name: string; vorname: string; ort: string | null; kategorie: string; kundennummer: number } | null;
+}
+
+export interface SaleDetail {
+  sale: Sale;
+  customer: Customer | null;
+  preise: ProductSettings;
+  passiv: PassivInfo | null;
+}
+
+export interface JahresUebersicht {
+  jahr: number;
+  anzahl: number;
+  offenBestellt: number;
+  offenZahlung: number;
+  umsatzBezahlt: number;
+  erhalten: number;
+  umsatzOffen: number;
+  passivFische: number;
+  kgProdukt: Record<ProductKey, number>;
+  verkaufKg: number;
+  osternKg: number;
+  totalKg: number;
+  grenzeKg: number;
+}
+
+export interface PassivMitglied {
+  customer: Customer;
+  mitgliedschaften: Mitgliedschaft[];
+  status: PassivStatus;
+}
+
+export interface PassivListeAntwort {
+  jahr: number;
+  jahre: number[];
+  mitglieder: PassivMitglied[];
+  ohneMitgliedschaft: { customer: Customer; status: PassivStatus }[];
+}
+
+export type DublettenPerson = Customer & { nOrders: number; nSales: number; nMemberships: number };
+
+export interface DublettenGruppe {
+  stufe: 'sicher' | 'wahrscheinlich' | 'moeglich';
+  grund: string;
+  personen: DublettenPerson[];
 }
 
 export interface Bootstrap {

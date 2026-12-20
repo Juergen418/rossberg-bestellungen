@@ -7,14 +7,16 @@ import { ApiError, ApiService } from '../core/api.service';
 import { DataService } from '../core/data.service';
 import { ToastService } from '../core/toast.service';
 import type { Order, OrderDetail } from '../core/types';
+import { passivFische } from '../../../shared/passiv';
 import { AmpelComponent } from './ampel.component';
+import { PassivBoxComponent } from './passiv-box.component';
 
 type Bereich = 'be' | 'li';
 type Feld = 'stk' | 'kg';
 
 @Component({
   selector: 'app-order-detail',
-  imports: [FormsModule, RouterLink, DecimalPipe, DatePipe, AmpelComponent],
+  imports: [FormsModule, RouterLink, DecimalPipe, DatePipe, AmpelComponent, PassivBoxComponent],
   template: `
     @if (!d()) {
       <p class="muted pad">Wird geladen …</p>
@@ -53,6 +55,8 @@ type Feld = 'stk' | 'kg';
             <div class="muted small notiz">{{ c.notiz }}</div>
           }
         </section>
+
+        <app-passiv-box [status]="d()!.passiv?.status" [fische]="passivFischeAktuell()" />
 
         @if (o.webStatus === 'neu') {
           <div class="hinweis row">
@@ -277,6 +281,13 @@ export class OrderDetailComponent {
   protected betragFuer(key: ProductKey): number {
     return (this.betrag().perProduct as Record<string, number>)[key] ?? 0;
   }
+  /** Passivfische dieser Bestellung: gelieferte Menge, sonst bestellte Menge. */
+  protected passivFischeAktuell = computed(() => {
+    const li = this.li();
+    const be = this.be();
+    if (!li || !be) return 0;
+    return passivFische(linesEmpty(li) ? be : li, this.data.settings());
+  });
   protected offeneEingaenge = computed(() => (this.d()?.submissions ?? []).filter((s) => s.status === 'offen'));
 
   constructor() {

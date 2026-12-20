@@ -5,7 +5,12 @@ import { ANREDEN, GESCHLECHTER, KATEGORIEN } from '../../../shared/logic';
 import { ApiService } from '../core/api.service';
 import { DataService } from '../core/data.service';
 import { ToastService } from '../core/toast.service';
-import type { Customer } from '../core/types';
+import type { Customer, Mitgliedschaft, Sale } from '../core/types';
+import { SALE_STATUS_TEXT } from '../../../shared/passiv';
+import { linesEmpty } from '../../../shared/logic';
+import { datumCh, mengenText } from './verkauf.page';
+import { DecimalPipe } from '@angular/common';
+import { KundenSucheComponent } from '../ui/kunden-suche.component';
 
 interface Historie {
   saison: string;
@@ -18,7 +23,7 @@ interface Historie {
 
 @Component({
   selector: 'app-kunde',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, DecimalPipe],
   template: `
     <div class="seite stack schmal">
       <div class="row">
@@ -89,9 +94,61 @@ interface Historie {
         </div>
       </form>
 
+      @if (!neu()) {
+        <section class="card stack">
+          <div class="row">
+            <h2>Passiv- und Gönnermitgliedschaften</h2>
+            <span class="spacer"></span>
+            <a class="small" routerLink="/app/passiv">Passivliste</a>
+          </div>
+          @if (mitgliedschaften().length) {
+            <table class="daten">
+              <tbody>
+                @for (m of mitgliedschaften(); track m.id) {
+                  <tr>
+                    <td>{{ m.jahr }}</td>
+                    <td>{{ m.art }}{{ m.gekuendigt ? ' (gekündigt)' : '' }}</td>
+                    <td class="zahl">{{ m.beitrag === null ? '' : 'CHF ' + (m.beitrag | number: '1.0-0') }}</td>
+                    <td><span class="badge" [class.gruen]="m.bezahlt" [class.gelb]="!m.bezahlt">{{ m.bezahlt ? 'bezahlt' : 'offen' }}</span></td>
+                    <td class="muted small">Anspruch {{ m.anspruchFische }} Forellen</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted small">Keine Mitgliedschaft erfasst.</p>
+          }
+        </section>
+
+        <section class="card stack">
+          <div class="row">
+            <h2>Verkauf</h2>
+            <span class="spacer"></span>
+            <a class="btn sekundaer klein" routerLink="/app/verkauf/neu" [queryParams]="{ kunde: k.id }">Neue Bestellung</a>
+          </div>
+          @if (verkaeufe().length) {
+            <table class="daten">
+              <tbody>
+                @for (v of verkaeufe(); track v.id) {
+                  <tr>
+                    <td class="nowrap"><a [routerLink]="['/app/verkauf', v.id]">{{ datum(v.geliefertAm ?? v.bestelltAm) }}</a></td>
+                    <td class="small">{{ menge(v) }}</td>
+                    <td>{{ v.art }}</td>
+                    <td class="zahl">{{ v.betrag === null ? '' : (v.betrag | number: '1.2-2') }}</td>
+                    <td class="small">{{ statusText[v.status] }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="muted small">Noch keine Bestellungen ausserhalb von Ostern.</p>
+          }
+        </section>
+      }
+
       @if (historie().length) {
         <section class="card stack">
-          <h2>Bestellungen</h2>
+          <h2>Osterbestellungen</h2>
           <table class="daten">
             <tbody>
               @for (h of historie(); track h.orderId) {
@@ -123,6 +180,13 @@ export class KundePage {
   protected neu = signal(true);
   protected busy = signal(false);
   protected historie = signal<Historie[]>([]);
+  protected mitgliedschaften = signal<Mitgliedschaft[]>([]);
+  protected verkaeufe = signal<Sale[]>([]);
+  protected statusText = SALE_STATUS_TEXT;
+  protected datum = datumCh;
+  protected menge(v: Sale): string {
+    return mengenText(linesEmpty(v.li) ? v.be : v.li);
+  }
   protected k: Partial<Customer> & { name: string; vorname: string } = this.leer();
 
   constructor() {
@@ -141,13 +205,17 @@ export class KundePage {
       this.neu.set(true);
       this.k = this.leer();
       this.historie.set([]);
+      this.mitgliedschaften.set([]);
+      this.verkaeufe.set([]);
       return;
     }
     this.neu.set(false);
     try {
-      const r = await this.api.get<{ customer: Customer; history: Historie[] }>(`/api/customers/${id}`);
+      const r = await this.api.get<{ customer: Customer; history: Historie[]; mitgliedschaften: Mitgliedschaft[]; verkaeufe: Sale[] }>(`/api/customers/${id}`);
       this.k = { ...r.customer };
       this.historie.set(r.history);
+      this.mitgliedschaften.set(r.mitgliedschaften ?? []);
+      this.verkaeufe.set(r.verkaeufe ?? []);
     } catch (e) {
       this.toast.fehler(e instanceof Error ? e.message : 'Fehler');
     }
@@ -159,6 +227,7 @@ export class KundePage {
     try {
       if (this.neu()) {
         const c = await this.api.post<Customer>('/api/customers', this.k);
+        KundenSucheComponent.neuLaden();
         this.toast.ok(`Kunde ${c.kundennummer} angelegt.`);
         await this.router.navigate(['/app/kunden', c.id]);
       } else {

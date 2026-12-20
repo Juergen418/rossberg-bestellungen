@@ -20,13 +20,16 @@ import { DataService } from '../core/data.service';
         <button class="sekundaer klein" (click)="abmelden()" [title]="data.me()?.email ?? ''">Abmelden</button>
       </div>
       <nav>
-        <a routerLink="/app/bestellungen" routerLinkActive="aktiv">Bestellungen</a>
+        <a routerLink="/app/bestellungen" routerLinkActive="aktiv">Ostern</a>
         <a routerLink="/app/liste" routerLinkActive="aktiv">Bestellliste</a>
         <a routerLink="/app/auswertung" routerLinkActive="aktiv">Auswertung</a>
+        <a routerLink="/app/verkauf" routerLinkActive="aktiv">Verkauf</a>
         <a routerLink="/app/kunden" routerLinkActive="aktiv">Kunden</a>
+        <a routerLink="/app/passiv" routerLinkActive="aktiv">Passivmitglieder</a>
         @if (data.isAdmin()) {
           <a routerLink="/app/admin/mitglieder" routerLinkActive="aktiv">Mitglieder</a>
           <a routerLink="/app/admin/saison" routerLinkActive="aktiv">Saison & Preise</a>
+          <a routerLink="/app/admin/dubletten" routerLinkActive="aktiv">Dubletten</a>
           <a routerLink="/app/admin/import" routerLinkActive="aktiv">Import</a>
         }
       </nav>

@@ -6,6 +6,7 @@ import { PRODUCTS, type PriceKey } from '../../../shared/logic';
 import { ApiService } from '../core/api.service';
 import { DataService } from '../core/data.service';
 import { ToastService } from '../core/toast.service';
+import { PassivImportComponent } from '../ui/passiv-import.component';
 
 interface Auswahl {
   sheet: string;
@@ -20,10 +21,11 @@ interface Auswahl {
 /** Admin: Übernahme aus dem bisherigen Excel "Oster_Bestellungen". */
 @Component({
   selector: 'app-import',
-  imports: [FormsModule, DecimalPipe],
+  imports: [FormsModule, DecimalPipe, PassivImportComponent],
   template: `
     <div class="seite stack schmal">
-      <h1>Import aus dem Excel</h1>
+      <h1>Import</h1>
+      <h2 class="abschnitt">Osterbestellungen (Excel «Oster_Bestellungen»)</h2>
       <p class="muted small">
         Die Datei wird nur im Browser gelesen. Übernommen werden Kundenstamm, Betreuer, Preise und Gewichte sowie die gewählten Bestellblätter.
         Bestehende Kunden mit gleicher Kundennummer werden aktualisiert, der Import kann also wiederholt werden.
@@ -88,10 +90,14 @@ interface Auswahl {
           }
         </section>
       }
+
+      <h2 class="abschnitt">Passivmitglieder und Gönner</h2>
+      <app-passiv-import />
     </div>
   `,
   styles: `
-    .schmal { max-width: 900px; }
+    .schmal { max-width: 1000px; }
+    .abschnitt { margin-top: .75rem; }
     ul { margin: 0; padding-left: 1.2rem; }
     td input[type=text] { min-height: 36px; padding: .3rem .5rem; }
     .jahr { width: 5rem; }

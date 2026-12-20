@@ -17,6 +17,9 @@ export const routes: Routes = [
       { path: 'auswertung', title: 'Auswertung', loadComponent: () => import('./pages/auswertung.page').then((m) => m.AuswertungPage) },
       { path: 'kunden', title: 'Kunden', loadComponent: () => import('./pages/kunden.page').then((m) => m.KundenPage) },
       { path: 'kunden/:id', title: 'Kunde', loadComponent: () => import('./pages/kunde.page').then((m) => m.KundePage) },
+      { path: 'verkauf', title: 'Verkauf', loadComponent: () => import('./pages/verkauf.page').then((m) => m.VerkaufPage) },
+      { path: 'verkauf/:id', title: 'Bestellung Verkauf', loadComponent: () => import('./pages/verkauf-detail.page').then((m) => m.VerkaufDetailPage) },
+      { path: 'passiv', title: 'Passivmitglieder', loadComponent: () => import('./pages/passiv.page').then((m) => m.PassivPage) },
       {
         path: 'admin',
         canActivate: [adminGuard],
@@ -25,6 +28,7 @@ export const routes: Routes = [
           { path: 'mitglieder', title: 'Mitglieder', loadComponent: () => import('./pages/mitglieder.page').then((m) => m.MitgliederPage) },
           { path: 'saison', title: 'Saison und Preise', loadComponent: () => import('./pages/saison.page').then((m) => m.SaisonPage) },
           { path: 'import', title: 'Import', loadComponent: () => import('./pages/import.page').then((m) => m.ImportPage) },
+          { path: 'dubletten', title: 'Dublettenabgleich', loadComponent: () => import('./pages/dubletten.page').then((m) => m.DublettenPage) },
         ],
       },
     ],

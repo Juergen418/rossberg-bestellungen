@@ -25,6 +25,7 @@ import {
   ORDER_COLS,
   seasonSettings,
 } from './model';
+import { mapMembership, mapSale, passivInfo, registerPassivUndVerkauf } from './passiv';
 import { Router, type Ctx } from './router';
 
 const id = (ctx: Ctx, key = 'id'): number => {
@@ -81,9 +82,12 @@ async function orderDetail(orderId: number) {
     `SELECT id, created_at, abgleich, daten, status FROM web_submissions WHERE order_id = $1 ORDER BY created_at DESC LIMIT 20`,
     [orderId],
   );
+  const season = await one<{ jahr: number }>('SELECT jahr FROM seasons WHERE id = $1', [order.seasonId]);
+  const passiv = c && season ? await passivInfo(c.id, season.jahr, { orderId }) : null;
   return {
     order,
     customer: c ? mapCustomer(c) : null,
+    passiv,
     submissions: submissions.map((s) => ({ id: s.id, createdAt: s.created_at, abgleich: s.abgleich, daten: s.daten, status: s.status })),
   };
 }
@@ -296,8 +300,28 @@ export function buildApi(): Router {
        FROM orders o JOIN seasons s ON s.id = o.season_id WHERE o.customer_id = $1 ORDER BY s.jahr DESC, s.id DESC`,
       [c.id],
     );
+    const mitgliedschaften = (
+      await q(
+        `SELECT m.id, m.customer_id, m.jahr, m.art, m.beitrag::float8 AS beitrag, m.bezahlt, to_char(m.bezahlt_am, 'YYYY-MM-DD') AS bezahlt_am,
+           m.anspruch_fische::float8 AS anspruch_fische, m.gekuendigt, m.bemerkung, m.quelle
+         FROM memberships m WHERE m.customer_id = $1 ORDER BY m.jahr DESC, m.art`,
+        [c.id],
+      )
+    ).map(mapMembership);
+    const verkaeufe = (
+      await q(
+        `SELECT s.id, s.customer_id, s.bezeichnung, s.verantwortlich_id, s.art, to_char(s.bestellt_am, 'YYYY-MM-DD') AS bestellt_am,
+           to_char(s.termin, 'YYYY-MM-DD') AS termin, s.be, s.li, to_char(s.geliefert_am, 'YYYY-MM-DD') AS geliefert_am, s.teich,
+           s.rabatt_prozent::float8 AS rabatt_prozent, s.preise, s.betrag::float8 AS betrag, to_char(s.bezahlt_am, 'YYYY-MM-DD') AS bezahlt_am,
+           s.zahlungsart, s.betrag_erhalten::float8 AS betrag_erhalten, s.storniert, s.bemerkung, s.version, s.created_at, s.created_by, s.updated_at, s.updated_by
+         FROM sales s WHERE s.customer_id = $1 ORDER BY s.bestellt_am DESC, s.id DESC LIMIT 100`,
+        [c.id],
+      )
+    ).map(mapSale);
     return {
       customer: mapCustomer(c),
+      mitgliedschaften,
+      verkaeufe,
       history: history.map((h) => ({
         saison: h.saison,
         orderId: h.order_id,
@@ -561,6 +585,9 @@ export function buildApi(): Router {
 
   // ---------- Admin: Import aus dem Excel ----------
   r.add('POST', '/api/admin/import', async (ctx) => runImport(ctx.body), { admin: true });
+
+  // ---------- Passivmitglieder, Verkauf, Dubletten ----------
+  registerPassivUndVerkauf(r);
 
   return r;
 }
